@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Brother Trap 😈</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080810;
+ color:#eee;
+ font-family:'Courier New',monospace;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ overflow-x:hidden;
+ padding:20px;
+}
+
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ background:
+ radial-gradient(circle at 20% 20%,#35104c55,transparent 40%),
+ radial-gradient(circle at 80% 80%,#092d5055,transparent 40%);
+ pointer-events:none;
+}
+
+.card{
+ position:relative;
+ width:100%;
+ max-width:470px;
+ background:#11111d;
+ border:1px solid #923cff;
+ border-radius:18px;
+ padding:28px 22px;
+ box-shadow:0 0 35px #922cff33;
+ text-align:center;
+ z-index:2;
+ animation:enter .8s ease;
+}
+
+@keyframes enter{
+ from{opacity:0;transform:translateY(30px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.tag{
+ color:#b879ff;
+ font-size:11px;
+ letter-spacing:4px;
+ margin-bottom:18px;
+}
+
+h1{
+ color:#d59aff;
+ font-size:27px;
+ text-shadow:0 0 15px #a64cff;
+ margin-bottom:12px;
+}
+
+h2{color:#d59aff;margin:18px 0}
+
+p{
+ color:#aaa6bd;
+ line-height:1.7;
+ font-size:14px;
+}
+
+.monster{
+ font-size:75px;
+ margin:20px;
+ animation:float 2s infinite ease-in-out;
+}
+
+@keyframes float{
+ 50%{transform:translateY(-12px) rotate(5deg)}
+}
+
+button{
+ width:100%;
+ padding:14px;
+ margin-top:12px;
+ border:1px solid #9c4cff;
+ border-radius:9px;
+ background:#1b102a;
+ color:#e4c6ff;
+ font-family:inherit;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.25s;
+}
+
+button:hover{
+ background:#7933bd;
+ color:white;
+ box-shadow:0 0 18px #a64cff;
+ transform:scale(1.02);
+}
+
+.option{
+ text-align:left;
+ padding:15px;
+ margin-top:10px;
+ background:#191724;
+ border:1px solid #393047;
+ border-radius:9px;
+ color:#ddd;
+ cursor:pointer;
+ transition:.2s;
+ font-size:14px;
+}
+
+.option:hover{
+ border-color:#ba75ff;
+ background:#29203a;
+}
+
+.option:disabled{cursor:default;opacity:.8}
+
+.progress{
+ height:6px;
+ background:#292033;
+ border-radius:10px;
+ margin:22px 0;
+ overflow:hidden;
+}
+
+#bar{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#8635d9,#e46bff);
+ transition:.4s;
+}
+
+.small{
+ color:#8e70ad;
+ font-size:11px;
+ margin-top:18px;
+}
+
+#feedback{
+ min-height:90px;
+ margin-top:20px;
+ padding:15px;
+ border-radius:10px;
+ background:#1a1325;
+ color:#e0b8ff;
+ line-height:1.7;
+}
+
+.hidden{display:none!important}
+
+#score{
+ font-size:35px;
+ color:#d59aff;
+ margin:20px;
+}
+
+.red{color:#ff668c}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<!-- START SCREEN -->
+
+<section id="start">
+<div class="tag">SYSTEM ACCESS // 001</div>
+
+<h1>THE BROTHER TRAP</h1>
+
+<div class="monster">👾</div>
+
+<h2>Welcome, Victim.</h2>
+
+<p>
+You have been selected for a highly unnecessary intelligence test.
+<br><br>
+7 questions. Logical thinking. Zero escape.
+<br><br>
+WARNING: Your sister is the actual final boss.
+</p>
+
+<button onclick="startGame()">ENTER THE GAME ☠</button>
+
+<p class="small">POWERED BY SISTER'S UNLIMITED ANNOYANCE™</p>
+</section>
+
+
+<!-- QUESTION SCREEN -->
+
+<section id="game" class="hidden">
+
+<div class="tag">LEVEL <span id="level">01</span> // THINK CAREFULLY</div>
+
+<h2 id="question">Question goes here</h2>
+
+<div class="progress">
+<div id="bar"></div>
+</div>
+
+<p id="counter">QUESTION 1 OF 7</p>
+
+<div id="options"></div>
+
+<div id="feedback" class="hidden"></div>
+
+<button id="next" class="hidden" onclick="nextQuestion()">
+CONTINUE INTO THE TRAP →
+</button>
+
+</section>
+
+
+<!-- FINAL SCREEN -->
+
+<section id="final" class="hidden">
+
+<div class="tag">SYSTEM REPORT // COMPLETED</div>
+
+<div class="monster">👑</div>
+
+<h1>GAME OVER!</h1>
+
+<p>Your performance has been analysed.</p>
+
+<div id="score"></div>
+
+<h2 id="rank"></h2>
+
+<p id="ending"></p>
+
+<div id="finalRoast" style="margin-top:20px;color:#d59aff;line-height:1.8"></div>
+
+<button onclick="restart()">TRY AGAIN? 😈</button>
+
+<p class="small">YOU CAN LEAVE THE GAME. YOU CANNOT LEAVE YOUR SISTER.</p>
+
+</section>
+
+</div>
+
+
+<script>
+
+const questions=[
+
+{
+q:"1. You are in a race. You overtake the person in second place. What position are you in?",
+a:["First place","Second place","Third place","Last place"],
+correct:1,
+yes:"Correct! At least you understand basic competition. 😭",
+no:"Wrong! You overtook SECOND place, so YOU are second. Please return your brain to its original location. 💀"
+},
+
+{
+q:"2. A farmer has 17 sheep. All but 9 run away. How many sheep remain?",
+a:["8","9","17","None"],
+correct:1,
+yes:"Correct! Finally, some brain activity detected. 🧠",
+no:"It's 9! 'All but 9' means 9 stayed. Your sheep are smarter than you. 🐑"
+},
+
+{
+q:"3. If 5 machines take 5 minutes to make 5 toys, how long will 100 machines take to make 100 toys?",
+a:["100 minutes","20 minutes","5 minutes","500 minutes"],
+correct:2,
+yes:"Well done! Your neurons actually attended the meeting today. 👏",
+no:"It's 5 minutes! Each machine makes one toy in 5 minutes. Even the machines are disappointed. 🤖"
+},
+
+{
+q:"4. A plane crashes exactly on the border between two countries. Where do they bury the survivors?",
+a:["Country A","Country B","On the border","They don't bury survivors"],
+correct:3,
+yes:"EXACTLY! Congratulations, you have basic survival-level logic. 😂",
+no:"You don't bury survivors! BROTHER, ARE YOU EVEN LISTENING? 😭"
+},
+
+{
+q:"5. What becomes wetter the more it dries?",
+a:["A sponge","A towel","Rain","A cloud"],
+correct:1,
+yes:"Correct! A towel. Your brain is finally getting some moisture. 🧠",
+no:"A towel! It absorbs water while drying things. Unlike you, it actually does its job. 💀"
+},
+
+{
+q:"6. You have 3 apples. You take away 2. How many apples do YOU have?",
+a:["1","2","3","5"],
+correct:1,
+yes:"Correct! You took 2, so you have 2. Simple, but impressive. 🍎",
+no:"TWO! The question asks how many YOU took. Please stop overthinking your existence. 😭"
+},
+
+{
+q:"7. FINAL BOSS: A rooster lays an egg on the roof. Which side does the egg roll down?",
+a:["Left side","Right side","Both sides","Neither side"],
+correct:3,
+yes:"You found the trick! A rooster doesn't lay eggs. Finally, a worthy opponent! 😈",
+no:"ROOSTERS DON'T LAY EGGS! 😭 You have officially been defeated by poultry."
+}
+
+];
+
+let current=0;
+let points=0;
+
+function startGame(){
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+
+ let q=questions[current];
+
+ document.getElementById("level").innerText=
+ String(current+1).padStart(2,"0");
+
+ document.getElementById("counter").innerText=
+ `QUESTION ${current+1} OF ${questions.length}`;
+
+ document.getElementById("question").innerText=q.q;
+
+ document.getElementById("bar").style.width=
+ (current/questions.length*100)+"%";
+
+ document.getElementById("feedback").classList.add("hidden");
+ document.getElementById("next").classList.add("hidden");
+
+ let area=document.getElementById("options");
+ area.innerHTML="";
+
+ q.a.forEach((answer,index)=>{
+
+  let btn=document.createElement("button");
+  btn.className="option";
+  btn.innerText=String.fromCharCode(65+index)+". "+answer;
+
+  btn.onclick=()=>checkAnswer(index);
+
+  area.appendChild(btn);
+
+ });
+
+}
+
+function checkAnswer(index){
+
+ let q=questions[current];
+ let correct=index===q.correct;
+
+ if(correct) points++;
+
+ let feedback=document.getElementById("feedback");
+
+ feedback.classList.remove("hidden");
+
+ feedback.innerHTML=correct
+ ? `<span style="color:#8dffba">✓ CORRECT!</span><br>${q.yes}`
+ : `<span class="red">✗ INCORRECT!</span><br>${q.no}`;
+
+ document.querySelectorAll(".option").forEach((btn,i)=>{
+  btn.disabled=true;
+
+  if(i===q.correct){
+   btn.style.borderColor="#54dc91";
+  }
+
+  if(i===index && !correct){
+   btn.style.borderColor="#ff668c";
+  }
+ });
+
+ document.getElementById("next").classList.remove("hidden");
+
+}
+
+function nextQuestion(){
+
+ current++;
+
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  showFinal();
+ }
+
+}
+
+function showFinal(){
+
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("final").classList.remove("hidden");
+
+ document.getElementById("bar").style.width="100%";
+
+ document.getElementById("score").innerText=
+ points+" / 7";
+
+ let rank,ending,roast;
+
+ if(points===7){
+  rank="THE LOGIC LEGEND 🧠";
+  ending="Okay, genius. You actually survived!";
+  roast="Unfortunately, being intelligent doesn't make you less annoying. You're still my brother. 😂";
+ }
+ else if(points>=5){
+  rank="DECENT BRAIN DETECTED 😏";
+  ending="Not bad. Your brain showed up today!";
+  roast="Don't get too confident. Your sister is still smarter. Obviously. 🎀";
+ }
+ else if(points>=3){
+  rank="CONFUSED BUT CUTE 🤡";
+  ending="You tried. We appreciate the effort.";
+  roast="Maybe try using your brain before your next family argument. 😭";
+ }
+ else{
+  rank="CERTIFIED POTATO 🥔";
+  ending="We regret giving you access to this game.";
+  roast="Your brain has officially requested a leave of absence. Please contact your sister for assistance. 💀";
+ }
+
+ document.getElementById("rank").innerText=rank;
+ document.getElementById("ending").innerText=ending;
+ document.getElementById("finalRoast").innerText=roast;
+
+}
+
+function restart(){
+
+ current=0;
+ points=0;
+
+ document.getElementById("final").classList.add("hidden");
+ document.getElementById("start").classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
